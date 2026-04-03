@@ -1,0 +1,56 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "env": [
+        "APPDATA",
+        "CI",
+        "CLAUDE_CONFIG_DIR",
+        "CODEX_HOME",
+        "CURSOR_CONFIG_DIR",
+        "CURSOR_STATE_DB_PATH",
+        "CURSOR_WEB_BASE_URL",
+        "NODE_ENV",
+        "OPENCODE_DATA_DIR",
+        "PI_CODING_AGENT_DIR",
+        "TOKELY_FILE_PROCESS_CONCURRENCY",
+        "TOKELY_MAX_JSONL_RECORD_BYTES",
+        "XDG_CONFIG_HOME"
+      ],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": ["dist/**"]
+    },
+    "typecheck": {
+      "dependsOn": ["^typecheck"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "env": [
+        "APPDATA",
+        "CLAUDE_CONFIG_DIR",
+        "CODEX_HOME",
+        "CURSOR_CONFIG_DIR",
+        "CURSOR_STATE_DB_PATH",
+        "CURSOR_WEB_BASE_URL",
+        "NODE_ENV",
+        "OPENCODE_DATA_DIR",
+        "PI_CODING_AGENT_DIR",
+        "TOKELY_FILE_PROCESS_CONCURRENCY",
+        "TOKELY_MAX_JSONL_RECORD_BYTES",
+        "XDG_CONFIG_HOME"
+      ]
+    },
+    "start": {
+      "cache": false
+    },
+    "lint": {
+      "dependsOn": ["^lint"]
+    },
+    "lint:fix": {
+      "cache": false,
+      "dependsOn": ["^lint:fix"]
+    }
+  }
+}

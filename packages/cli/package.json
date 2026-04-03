@@ -1,0 +1,67 @@
+{
+  "name": "tokely",
+  "version": "0.5.1",
+  "description": "CLI for generating yearly usage heatmaps for Claude Code, Codex, Cursor, Gemini CLI, Open Code, and Pi Coding Agent.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "author": "Jean P.D. Meijer",
+  "homepage": "https://github.com/evoerax/tokely",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github-evo/evoerax/tokely.git"
+  },
+  "bugs": {
+    "url": "https://github.com/evoerax/tokely/issues"
+  },
+  "keywords": [
+    "cli",
+    "heatmap",
+    "usage",
+    "codex",
+    "claude-code",
+    "cursor",
+    "gemini-cli",
+    "opencode",
+    "pi-coding-agent"
+  ],
+  "bin": {
+    "tokely": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "dev": "tsx src/cli.ts",
+    "build": "tsup",
+    "test": "tsup && tsx --test test/**/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "check": "bun run typecheck && bun run build",
+    "start": "node dist/cli.js",
+    "prepublishOnly": "bun run build",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@stylistic/eslint-plugin": "^5.10.0",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "latest",
+    "eslint": "^9.39.2",
+    "tsup": "latest",
+    "tsx": "latest",
+    "typescript": "latest",
+    "typescript-eslint": "^8.50.1"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.6.2",
+    "ora": "^9.3.0",
+    "ow": "^3.1.1",
+    "sharp": "^0.34.5",
+    "svg-builder": "^3.0.4"
+  }
+}

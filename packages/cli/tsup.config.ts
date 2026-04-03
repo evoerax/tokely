@@ -1,0 +1,18 @@
+import { defineConfig } from "tsup";
+
+export default defineConfig({
+  entry: ["src/cli.ts"],
+  format: ["esm"],
+  target: "node22",
+  platform: "node",
+  noExternal: ["svg-builder"],
+  external: ["better-sqlite3", "node:sqlite"],
+  splitting: false,
+  sourcemap: true,
+  clean: true,
+  dts: false,
+  outDir: "dist",
+  banner: {
+    js: "#!/usr/bin/env node",
+  },
+});
