@@ -38,6 +38,9 @@ tokely
 ### Options
 
 ```bash
+# Show today's usage stats in terminal
+tokely --today
+
 # Output file (default: `./heatmap-last-year.png`; explicit provider flags add suffixes like `./heatmap-last-year_cursor.png`, and `--all` uses `./heatmap-last-year_all.png`)
 tokely --output ./out/heatmap.svg
 tokely -o ./out/heatmap.svg
@@ -63,6 +66,12 @@ tokely --gemini
 tokely --opencode
 tokely --pi
 ```
+
+## Default behavior
+
+- By default, renders the top 4 providers with available data.
+- Priority order: Claude Code → Codex → Cursor → Open Code → Amp → Gemini CLI → Pi Coding Agent.
+- Use `--all` to merge all providers, or specify providers explicitly.
 
 ## What the image shows
 

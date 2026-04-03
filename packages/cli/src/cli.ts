@@ -30,6 +30,7 @@ interface CliArgValues {
   help: boolean;
   dark: boolean;
   all: boolean;
+  today: boolean;
   amp: boolean;
   claude: boolean;
   codex: boolean;
@@ -49,10 +50,11 @@ const HELP_TEXT = `tokely
 Generate rolling 1-year usage heatmap image(s) (today is the latest day).
 
 Usage:
-  tokely [--all] [--amp] [--claude] [--codex] [--cursor] [--gemini] [--opencode] [--pi] [--dark] [--format png|svg|json] [--output ./heatmap-last-year.png]
+  tokely [--all] [--today] [--amp] [--claude] [--codex] [--cursor] [--gemini] [--opencode] [--pi] [--dark] [--format png|svg|json] [--output ./heatmap-last-year.png]
 
 Options:
   --all                       Render one merged graph for all providers
+  --today                     Show today's usage stats in terminal
   --amp                       Render Amp graph
   --claude                    Render Claude Code graph
   --codex                     Render Codex graph
@@ -79,6 +81,7 @@ function validateArgs(values: unknown): asserts values is CliArgValues {
       help: ow.boolean,
       dark: ow.boolean,
       all: ow.boolean,
+      today: ow.boolean,
       amp: ow.boolean,
       claude: ow.boolean,
       codex: ow.boolean,
@@ -318,6 +321,76 @@ function printRunSummary(
   );
 }
 
+function formatTokens(value: number) {
+  const units = [
+    { size: 1_000_000_000_000, suffix: "T" },
+    { size: 1_000_000_000, suffix: "B" },
+    { size: 1_000_000, suffix: "M" },
+    { size: 1_000, suffix: "K" },
+  ];
+
+  for (const unit of units) {
+    if (value >= unit.size) {
+      const scaled = value / unit.size;
+      const precision = scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2;
+      const compact = scaled
+        .toFixed(precision)
+        .replace(/\.0+$/, "")
+        .replace(/(\.\d*[1-9])0+$/, "$1");
+
+      return `${compact}${unit.suffix}`;
+    }
+  }
+
+  return new Intl.NumberFormat("en-US").format(value);
+}
+
+function printTodayStats(
+  rowsByProvider: Record<ProviderId, UsageSummary | null>,
+  providers: ProviderId[],
+) {
+  const today = formatLocalDate(new Date());
+  let hasData = false;
+
+  for (const provider of providers) {
+    const summary = rowsByProvider[provider];
+
+    if (!summary) {
+      continue;
+    }
+
+    const todayRow = summary.daily.find(
+      (row) => formatLocalDate(row.date) === today,
+    );
+
+    if (
+      !todayRow ||
+      (todayRow.total <= 0 && (todayRow.displayValue ?? 0) <= 0)
+    ) {
+      continue;
+    }
+
+    hasData = true;
+
+    process.stdout.write(`\n${providerStatusLabel[provider]}\n`);
+    process.stdout.write(`  Input:  ${formatTokens(todayRow.input)}\n`);
+    process.stdout.write(`  Output: ${formatTokens(todayRow.output)}\n`);
+    process.stdout.write(`  Total:  ${formatTokens(todayRow.total)}\n`);
+
+    if (todayRow.breakdown.length > 0) {
+      const topModel = todayRow.breakdown[0]!;
+
+      process.stdout.write(
+        `  Top:    ${topModel.name} (${formatTokens(topModel.tokens.total)})\n`,
+      );
+    }
+  }
+
+  if (!hasData) {
+    process.stdout.write(`\nNo usage data found for today (${today}).\n`);
+  }
+}
+
 async function main() {
   let spinner: Ora | undefined;
 
@@ -328,6 +401,7 @@ async function main() {
       help: { type: "boolean", short: "h", default: false },
       dark: { type: "boolean", default: false },
       all: { type: "boolean", default: false },
+      today: { type: "boolean", default: false },
       amp: { type: "boolean", default: false },
       claude: { type: "boolean", default: false },
       codex: { type: "boolean", default: false },
@@ -378,6 +452,12 @@ async function main() {
     }
 
     printProviderAvailability(availabilityByProvider, inspectedProviders);
+
+    if (values.today) {
+      printTodayStats(rowsByProvider, inspectedProviders);
+
+      return;
+    }
 
     const exportProviders = getOutputProviders(
       values,

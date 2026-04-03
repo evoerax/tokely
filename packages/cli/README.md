@@ -24,17 +24,19 @@ tokely
 ## Usage
 
 ```bash
-tokely [--all] [--claude] [--codex] [--cursor] [--gemini] [--opencode] [--pi] [--dark] [--format png|svg|json] [--output ./heatmap-last-year.png]
+tokely [--all] [--today] [--claude] [--codex] [--cursor] [--gemini] [--opencode] [--pi] [--dark] [--format png|svg|json] [--output ./heatmap-last-year.png]
 ```
 
 By default, the CLI:
 
 - scans all supported providers
+- renders the top 4 providers with available data (priority: Claude Code → Codex → Cursor → Open Code)
 - writes `./heatmap-last-year.png`
 - infers the date window as the rolling last year ending today
 
 ## Options
 
+- `--today`: show today's usage stats in terminal
 - `--claude`: include only Claude Code data
 - `--codex`: include only Codex data
 - `--cursor`: include only Cursor data
@@ -128,8 +130,9 @@ When Claude Code falls back to `history.jsonl`, those days are rendered as activ
 
 ## Exit behavior
 
-- If no provider flags are passed, `tokely` renders every provider with available data.
-- If `--all` is passed, `tokely` loads all providers and renders one combined graph with merged totals, streaks, and model rankings.
+- By default, renders the top 4 providers with available data.
+- Priority order: Claude Code → Codex → Cursor → Open Code → Amp → Gemini CLI → Pi Coding Agent.
+- Use `--all` to merge all providers, or specify providers explicitly.
 - Pi Coding Agent usage is derived from assistant messages in Pi session logs, grouped by the model that handled each turn.
 - If provider flags are passed and a requested provider has no data, the command exits with an error.
 - If no provider has data, the command exits with an error.
