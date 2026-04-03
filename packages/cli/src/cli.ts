@@ -350,7 +350,13 @@ function printTodayStats(
   providers: ProviderId[],
 ) {
   const today = formatLocalDate(new Date());
-  let hasData = false;
+  const rows: Array<{
+    provider: string;
+    input: string;
+    output: string;
+    total: string;
+    topModel: string;
+  }> = [];
 
   for (const provider of providers) {
     const summary = rowsByProvider[provider];
@@ -370,25 +376,36 @@ function printTodayStats(
       continue;
     }
 
-    hasData = true;
+    const topModel =
+      todayRow.breakdown.length > 0
+        ? `${todayRow.breakdown[0]!.name} (${formatTokens(todayRow.breakdown[0]!.tokens.total)})`
+        : "-";
 
-    process.stdout.write(`\n${providerStatusLabel[provider]}\n`);
-    process.stdout.write(`  Input:  ${formatTokens(todayRow.input)}\n`);
-    process.stdout.write(`  Output: ${formatTokens(todayRow.output)}\n`);
-    process.stdout.write(`  Total:  ${formatTokens(todayRow.total)}\n`);
-
-    if (todayRow.breakdown.length > 0) {
-      const topModel = todayRow.breakdown[0]!;
-
-      process.stdout.write(
-        `  Top:    ${topModel.name} (${formatTokens(topModel.tokens.total)})\n`,
-      );
-    }
+    rows.push({
+      provider: providerStatusLabel[provider],
+      input: formatTokens(todayRow.input),
+      output: formatTokens(todayRow.output),
+      total: formatTokens(todayRow.total),
+      topModel,
+    });
   }
 
-  if (!hasData) {
+  if (rows.length === 0) {
     process.stdout.write(`\nNo usage data found for today (${today}).\n`);
+
+    return;
   }
+
+  const header =
+    "| Provider | Input | Output | Total | Top Model |\n| --- | --- | --- | --- | --- |";
+  const body = rows
+    .map(
+      (row) =>
+        `| ${row.provider} | ${row.input} | ${row.output} | ${row.total} | ${row.topModel} |`,
+    )
+    .join("\n");
+
+  process.stdout.write(`\n${header}\n${body}\n\n`);
 }
 
 async function main() {
@@ -451,7 +468,9 @@ async function main() {
       process.stderr.write(`${warning}\n`);
     }
 
-    printProviderAvailability(availabilityByProvider, inspectedProviders);
+    if (!values.today) {
+      printProviderAvailability(availabilityByProvider, inspectedProviders);
+    }
 
     if (values.today) {
       printTodayStats(rowsByProvider, inspectedProviders);
