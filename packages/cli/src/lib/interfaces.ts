@@ -5,6 +5,7 @@ export type ProviderId =
   | "cursor"
   | "gemini"
   | "opencode"
+  | "openclaw"
   | "pi";
 
 export const providerIds: ProviderId[] = [
@@ -12,6 +13,7 @@ export const providerIds: ProviderId[] = [
   "codex",
   "cursor",
   "opencode",
+  "openclaw",
   "amp",
   "gemini",
   "pi",
@@ -22,6 +24,7 @@ export const defaultProviderIds: ProviderId[] = [
   "codex",
   "cursor",
   "opencode",
+  "openclaw",
 ];
 
 export const providerStatusLabel: Record<ProviderId, string> = {
@@ -31,5 +34,6 @@ export const providerStatusLabel: Record<ProviderId, string> = {
   cursor: "Cursor",
   gemini: "Gemini CLI",
   opencode: "Open Code",
+  openclaw: "OpenClaw",
   pi: "Pi Coding Agent",
 };

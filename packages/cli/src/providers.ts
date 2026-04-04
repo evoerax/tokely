@@ -11,10 +11,16 @@ import {
   type ProviderId,
 } from "./lib/interfaces";
 import { isOpenCodeAvailable, loadOpenCodeRows } from "./lib/open-code";
+import { isOpenClawAvailable, loadOpenClawRows } from "./lib/openclaw";
 import { isPiAvailable, loadPiRows } from "./lib/pi";
 import { hasUsage, mergeUsageSummaries } from "./lib/utils";
 
-export { defaultProviderIds, providerIds, providerStatusLabel, type ProviderId };
+export {
+  defaultProviderIds,
+  providerIds,
+  providerStatusLabel,
+  type ProviderId,
+};
 
 interface AggregateUsageOptions {
   start: Date;
@@ -37,11 +43,14 @@ function createEmptyProviderAvailability(): ProviderAvailability {
     cursor: false,
     gemini: false,
     opencode: false,
+    openclaw: false,
     pi: false,
   };
 }
 
-export async function isProviderAvailable(provider: ProviderId): Promise<boolean> {
+export async function isProviderAvailable(
+  provider: ProviderId,
+): Promise<boolean> {
   switch (provider) {
     case "amp":
       return isAmpAvailable();
@@ -55,6 +64,8 @@ export async function isProviderAvailable(provider: ProviderId): Promise<boolean
       return isGeminiAvailable();
     case "opencode":
       return isOpenCodeAvailable();
+    case "openclaw":
+      return isOpenClawAvailable();
     case "pi":
       return isPiAvailable();
     default: {
@@ -107,6 +118,7 @@ export async function aggregateUsage({
     cursor: null,
     gemini: null,
     opencode: null,
+    openclaw: null,
     pi: null,
   };
   const warnings: string[] = [];
@@ -132,6 +144,9 @@ export async function aggregateUsage({
         break;
       case "opencode":
         summary = await loadOpenCodeRows(start, end);
+        break;
+      case "openclaw":
+        summary = await loadOpenClawRows(start, end);
         break;
       case "pi":
         summary = await loadPiRows(start, end);

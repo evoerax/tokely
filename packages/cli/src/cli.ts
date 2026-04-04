@@ -37,6 +37,7 @@ interface CliArgValues {
   cursor: boolean;
   gemini: boolean;
   opencode: boolean;
+  openclaw: boolean;
   pi: boolean;
 }
 
@@ -50,7 +51,7 @@ const HELP_TEXT = `tokely
 Generate rolling 1-year usage heatmap image(s) (today is the latest day).
 
 Usage:
-  tokely [--all] [--today] [--amp] [--claude] [--codex] [--cursor] [--gemini] [--opencode] [--pi] [--dark] [--format png|svg|json] [--output ./heatmap-last-year.png]
+  tokely [--all] [--today] [--amp] [--claude] [--codex] [--cursor] [--gemini] [--opencode] [--openclaw] [--pi] [--dark] [--format png|svg|json] [--output ./heatmap-last-year.png]
 
 Options:
   --all                       Render one merged graph for all providers
@@ -61,6 +62,7 @@ Options:
   --cursor                    Render Cursor graph
   --gemini                    Render Gemini CLI graph
   --opencode                  Render Open Code graph
+  --openclaw                  Render OpenClaw graph
   --pi                        Render Pi Coding Agent graph
   --dark                      Render with the dark theme
   -f, --format                Output format: png, svg, or json (default: png)
@@ -88,6 +90,7 @@ function validateArgs(values: unknown): asserts values is CliArgValues {
       cursor: ow.boolean,
       gemini: ow.boolean,
       opencode: ow.boolean,
+      openclaw: ow.boolean,
       pi: ow.boolean,
     }),
   );
@@ -190,7 +193,7 @@ function getRequestedProviders(values: CliArgValues) {
 }
 
 function getMergedNoDataMessage() {
-  return "No usage data found for Amp, Claude Code, Codex, Cursor, Gemini CLI, Open Code, or Pi Coding Agent.";
+  return "No usage data found for Claude Code, Codex, Cursor, Open Code, OpenClaw, Amp, Gemini CLI, or Pi Coding Agent.";
 }
 
 function getRequestedMissingProvidersMessage(missing: ProviderId[]) {
@@ -239,7 +242,7 @@ function getDefaultOutputProviderIds(
 
     selected.push(provider);
 
-    if (selected.length === 4) {
+    if (selected.length === 5) {
       return selected;
     }
   }
@@ -425,6 +428,7 @@ async function main() {
       cursor: { type: "boolean", default: false },
       gemini: { type: "boolean", default: false },
       opencode: { type: "boolean", default: false },
+      openclaw: { type: "boolean", default: false },
       pi: { type: "boolean", default: false },
     },
     allowPositionals: false,

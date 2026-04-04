@@ -64,13 +64,14 @@ tokely --codex
 tokely --cursor
 tokely --gemini
 tokely --opencode
+tokely --openclaw
 tokely --pi
 ```
 
 ## Default behavior
 
-- By default, renders the top 4 providers with available data.
-- Priority order: Claude Code → Codex → Cursor → Open Code → Amp → Gemini CLI → Pi Coding Agent.
+- By default, renders the top 5 providers with available data.
+- Priority order: Claude Code → Codex → Cursor → Open Code → OpenClaw → Amp → Gemini CLI → Pi Coding Agent.
 - Use `--all` to merge all providers, or specify providers explicitly.
 
 ## What the image shows
@@ -140,6 +141,7 @@ Model names are normalized to remove a trailing date suffix like `-20251101`.
 - Cursor: reads `cursorAuth/accessToken` and `cursorAuth/refreshToken` from `$CURSOR_STATE_DB_PATH`, `$CURSOR_CONFIG_DIR/User/globalStorage/state.vscdb`, `~/Library/Application Support/Cursor/User/globalStorage/state.vscdb` (macOS), `%APPDATA%/Cursor/User/globalStorage/state.vscdb` (Windows), or `~/.config/Cursor/User/globalStorage/state.vscdb` (Linux), then loads usage from Cursor's CSV export endpoint
 - Gemini CLI: `$GEMINI_CONFIG_DIR/tmp/**/chats/session-*.json` or `~/.gemini/tmp/**/chats/session-*.json`
 - Open Code: prefers `$OPENCODE_DATA_DIR/opencode.db` or `~/.local/share/opencode/opencode.db`, and falls back to `$OPENCODE_DATA_DIR/storage/message` or `~/.local/share/opencode/storage/message`
+- OpenClaw: `$HOME/.openclaw/agents`, `$HOME/.clawdbot/agents`, `$HOME/.moltbot/agents`, or `$HOME/.moldbot/agents` (reads `*.jsonl` session transcripts)
 - Pi Coding Agent: `$PI_CODING_AGENT_DIR/sessions` or `~/.pi/agent/sessions`
 
 ---
