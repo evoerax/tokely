@@ -1,6 +1,6 @@
 {
   "name": "tokely",
-  "version": "0.5.3",
+  "version": "0.5.5",
   "description": "CLI for generating yearly usage heatmaps for Claude Code, Codex, Cursor, Gemini CLI, Open Code, and Pi Coding Agent.",
   "type": "module",
   "engines": {

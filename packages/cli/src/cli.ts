@@ -31,6 +31,7 @@ interface CliArgValues {
   dark: boolean;
   all: boolean;
   today: boolean;
+  yesterday: boolean;
   amp: boolean;
   claude: boolean;
   codex: boolean;
@@ -51,11 +52,12 @@ const HELP_TEXT = `tokely
 Generate rolling 1-year usage heatmap image(s) (today is the latest day).
 
 Usage:
-  tokely [--all] [--today] [--amp] [--claude] [--codex] [--cursor] [--gemini] [--opencode] [--openclaw] [--pi] [--dark] [--format png|svg|json] [--output ./heatmap-last-year.png]
+  tokely [--all] [--today] [--yesterday] [--amp] [--claude] [--codex] [--cursor] [--gemini] [--opencode] [--openclaw] [--pi] [--dark] [--format png|svg|json] [--output ./heatmap-last-year.png]
 
 Options:
   --all                       Render one merged graph for all providers
   --today                     Show today's usage stats in terminal
+  --yesterday                 Show yesterday's usage stats in terminal
   --amp                       Render Amp graph
   --claude                    Render Claude Code graph
   --codex                     Render Codex graph
@@ -84,6 +86,7 @@ function validateArgs(values: unknown): asserts values is CliArgValues {
       dark: ow.boolean,
       all: ow.boolean,
       today: ow.boolean,
+      yesterday: ow.boolean,
       amp: ow.boolean,
       claude: ow.boolean,
       codex: ow.boolean,
@@ -411,6 +414,73 @@ function printTodayStats(
   process.stdout.write(`\n${header}\n${body}\n\n`);
 }
 
+function printYesterdayStats(
+  rowsByProvider: Record<ProviderId, UsageSummary | null>,
+  providers: ProviderId[],
+) {
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayStr = formatLocalDate(yesterday);
+  const rows: Array<{
+    provider: string;
+    input: string;
+    output: string;
+    total: string;
+    topModel: string;
+  }> = [];
+
+  for (const provider of providers) {
+    const summary = rowsByProvider[provider];
+
+    if (!summary) {
+      continue;
+    }
+
+    const yesterdayRow = summary.daily.find(
+      (row) => formatLocalDate(row.date) === yesterdayStr,
+    );
+
+    if (
+      !yesterdayRow ||
+      (yesterdayRow.total <= 0 && (yesterdayRow.displayValue ?? 0) <= 0)
+    ) {
+      continue;
+    }
+
+    const topModel =
+      yesterdayRow.breakdown.length > 0
+        ? `${yesterdayRow.breakdown[0]!.name} (${formatTokens(yesterdayRow.breakdown[0]!.tokens.total)})`
+        : "-";
+
+    rows.push({
+      provider: providerStatusLabel[provider],
+      input: formatTokens(yesterdayRow.input),
+      output: formatTokens(yesterdayRow.output),
+      total: formatTokens(yesterdayRow.total),
+      topModel,
+    });
+  }
+
+  if (rows.length === 0) {
+    process.stdout.write(
+      `\nNo usage data found for yesterday (${yesterdayStr}).\n`,
+    );
+
+    return;
+  }
+
+  const header =
+    "| Provider | Input | Output | Total | Top Model |\n| --- | --- | --- | --- | --- |";
+  const body = rows
+    .map(
+      (row) =>
+        `| ${row.provider} | ${row.input} | ${row.output} | ${row.total} | ${row.topModel} |`,
+    )
+    .join("\n");
+
+  process.stdout.write(`\n${header}\n${body}\n\n`);
+}
+
 async function main() {
   let spinner: Ora | undefined;
 
@@ -422,6 +492,7 @@ async function main() {
       dark: { type: "boolean", default: false },
       all: { type: "boolean", default: false },
       today: { type: "boolean", default: false },
+      yesterday: { type: "boolean", default: false },
       amp: { type: "boolean", default: false },
       claude: { type: "boolean", default: false },
       codex: { type: "boolean", default: false },
@@ -472,12 +543,18 @@ async function main() {
       process.stderr.write(`${warning}\n`);
     }
 
-    if (!values.today) {
+    if (!values.today && !values.yesterday) {
       printProviderAvailability(availabilityByProvider, inspectedProviders);
     }
 
     if (values.today) {
       printTodayStats(rowsByProvider, inspectedProviders);
+
+      return;
+    }
+
+    if (values.yesterday) {
+      printYesterdayStats(rowsByProvider, inspectedProviders);
 
       return;
     }
